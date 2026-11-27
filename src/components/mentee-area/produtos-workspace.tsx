@@ -98,16 +98,19 @@ export function ProdutosWorkspace({
   menteeId,
   revalidateTarget,
   className,
+  initialSelectedId,
 }: {
   initialProducts: MenteeProduct[];
   initialCreatives: MenteeProductCreative[];
   menteeId: string;
   revalidateTarget: string;
   className?: string;
+  /** Abre já dentro desse produto (ex.: vindo da tabela de Produtos do mentor). */
+  initialSelectedId?: string;
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [creatives, setCreatives] = useState(initialCreatives);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId ?? null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [isProductDialogOpen, setIsProductDialogOpen] = useState(false);
