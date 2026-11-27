@@ -18,6 +18,7 @@ import {
   Wallet,
   Receipt,
   PhoneCall,
+  Package,
   type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
@@ -33,6 +34,7 @@ const baseLinks: NavLink[] = [
   { href: "/dashboard/discord", label: "Discord", icon: MessageCircle },
   { href: "/dashboard/disponibilidade", label: "Disponibilidade", icon: Clock },
   { href: "/dashboard/mentorados", label: "Mentorados", icon: Users },
+  { href: "/dashboard/produtos", label: "Produtos", icon: Package },
   { href: DISCORD_URL, label: "Discord Oficial", iconSrc: "/icons/discord.png", external: true },
   { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings },
 ];
@@ -79,7 +81,13 @@ export function DashboardSidebar({
   const base = adminView
     ? baseLinks.map((link) => (link.href === "/dashboard/mentorados" ? { ...link, label: "Membros" } : link))
     : baseLinks;
-  const links = adminView ? [...base, ...adminLinks] : base;
+  // Mentor também aprova/reprova cadastro de mentorado (versão limitada da aba).
+  const mentorLinks = base.flatMap((link) =>
+    link.href === "/dashboard/mentorados"
+      ? [link, { href: "/dashboard/aprovacoes", label: "Aprovações", icon: ShieldCheck }]
+      : [link],
+  );
+  const links = adminView ? [...base, ...adminLinks] : mentorLinks;
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">

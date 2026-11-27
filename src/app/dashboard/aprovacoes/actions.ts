@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, requireTeamMember } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { MemberRole } from "@/lib/types";
 import { getTrustedUser } from "@/lib/auth-header";
@@ -113,6 +113,39 @@ async function loadRow(id: string) {
   return row;
 }
 
+type ApprovalRow = Awaited<ReturnType<typeof loadRow>>;
+
+/**
+ * Carrega a pessoa pra Aprovar/Reprovar. Admin pode tudo; mentor comum
+ * aprova cadastros como mentorado ou mentor, mas nunca mexe em admin (nem
+ * em quem foi convidado como admin, nem no criador).
+ * Mentor não lê approved_mentees pela RLS, então a leitura é pela service
+ * role, depois da checagem de quem está pedindo.
+ */
+async function loadRowForApproval(id: string) {
+  const { userId, isAdmin } = await requireTeamMember();
+  if (isAdmin) return { row: await loadRow(id), isAdmin, userId };
+
+  const admin = createAdminClient();
+  const { data: row } = await admin.from("approved_mentees").select("*").eq("id", id).maybeSingle();
+  if (!row) throw new Error("Pessoa não encontrada.");
+  await assertNotAdmin(admin, row);
+  return { row, isAdmin, userId };
+}
+
+async function assertNotAdmin(admin: AdminClient, row: ApprovalRow) {
+  const adminOnly = "Cadastro de admin só outro admin mexe.";
+  if (isOwner(row) || row.role === "admin") throw new Error(adminOnly);
+  if (row.user_id) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", row.user_id)
+      .maybeSingle();
+    if (profile?.is_admin) throw new Error(adminOnly);
+  }
+}
+
 function assertRole(role: MemberRole) {
   if (!["mentee", "mentor", "admin"].includes(role)) throw new Error("Cargo inválido.");
 }
@@ -120,7 +153,8 @@ function assertRole(role: MemberRole) {
 /** Aprova (ou reaprova quem tinha sido reprovado) com o cargo escolhido. */
 export async function approveAs(id: string, role: MemberRole) {
   assertRole(role);
-  const row = await loadRow(id);
+  const { row, isAdmin } = await loadRowForApproval(id);
+  if (!isAdmin && role === "admin") throw new Error("Só admin aprova alguém como admin.");
   const admin = createAdminClient();
 
   await applyAccess(admin, row, role);
@@ -149,10 +183,13 @@ export async function approveAs(id: string, role: MemberRole) {
  * consegue marcar com ele.
  */
 export async function rejectMentee(id: string) {
-  const row = await loadRow(id);
+  const { row, userId: myId, isAdmin } = await loadRowForApproval(id);
   if (isOwner(row)) throw new Error(OWNER_PROTECTED_MESSAGE);
-  const me = await getTrustedUser(await requireAdmin());
-  if (row.user_id && me?.id === row.user_id) {
+  // Mentor reprova cadastro novo; tirar o acesso de quem já entrou é com admin.
+  if (!isAdmin && row.status === "approved") {
+    throw new Error("Essa pessoa já está aprovada. Para tirar o acesso, fale com um admin.");
+  }
+  if (row.user_id && myId === row.user_id) {
     throw new Error("Você não pode tirar o seu próprio acesso. Peça para outro admin fazer isso.");
   }
   const admin = createAdminClient();

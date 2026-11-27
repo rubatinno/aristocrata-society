@@ -19,3 +19,26 @@ export async function requireAdmin() {
 
   return supabase;
 }
+
+/**
+ * Retorna o client autenticado + diz se o usuário atual é admin. Aceita
+ * qualquer pessoa da equipe (quem tem `profiles`): mentor comum também
+ * passa, com `isAdmin: false`. Usado nas ações que mentor pode fazer de
+ * forma limitada (aprovar/reprovar mentorado).
+ */
+export async function requireTeamMember() {
+  const supabase = await createClient();
+  const user = await getTrustedUser(supabase);
+
+  if (!user) throw new Error("Não autenticado.");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_admin")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile) throw new Error("Apenas a equipe pode fazer isso.");
+
+  return { supabase, userId: user.id, isAdmin: profile.is_admin };
+}

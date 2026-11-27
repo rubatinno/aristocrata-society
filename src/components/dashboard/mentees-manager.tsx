@@ -120,13 +120,17 @@ export function MenteesManager({
   mentees,
   plans,
   today,
+  limited = false,
 }: {
   mentees: ManagedMentee[];
   plans: Plan[];
   today: string; // yyyy-MM-dd (São Paulo)
+  /** Visão do mentor: Aprovar (como Mentorado/Mentor) e Reprovar cadastros. */
+  limited?: boolean;
 }) {
   const [inviteState, inviteAction, invitePending] = useActionState(inviteAs, inviteInitialState);
-  const [filter, setFilter] = useState<FilterKey>("all");
+  const [filter, setFilter] = useState<FilterKey>(limited ? "pending" : "all");
+  const filters = limited ? FILTERS.filter((f) => f.key === "pending" || f.key === "rejected") : FILTERS;
   const [query, setQuery] = useState("");
 
   const counts = useMemo(
@@ -151,6 +155,7 @@ export function MenteesManager({
 
   return (
     <div className="space-y-6">
+      {!limited && (
       <form
         action={inviteAction}
         className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4"
@@ -187,10 +192,11 @@ export function MenteesManager({
           </p>
         )}
       </form>
+      )}
 
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => {
+          {filters.map((f) => {
             const selected = filter === f.key;
             return (
               <button
@@ -225,12 +231,14 @@ export function MenteesManager({
         <p className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
           {mentees.length === 0
             ? "Nenhum pedido ainda. Assim que alguém se cadastrar, aparece aqui."
-            : "Ninguém nesse filtro."}
+            : limited && filter === "pending"
+              ? "Nenhum cadastro esperando aprovação."
+              : "Ninguém nesse filtro."}
         </p>
       ) : (
         <div className="space-y-2">
           {sorted.map((mentee) => (
-            <MenteeRow key={mentee.id} mentee={mentee} plans={plans} today={today} />
+            <MenteeRow key={mentee.id} mentee={mentee} plans={plans} today={today} limited={limited} />
           ))}
         </div>
       )}
@@ -250,7 +258,17 @@ const STATUS_BADGE: Record<ApprovedMentee["status"], { label: string; className:
   },
 };
 
-function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Plan[]; today: string }) {
+function MenteeRow({
+  mentee,
+  plans,
+  today,
+  limited,
+}: {
+  mentee: ManagedMentee;
+  plans: Plan[];
+  today: string;
+  limited: boolean;
+}) {
   // Pendente/reprovado: o cargo escolhido aqui só vale quando clicar em
   // Aprovar. Aprovado: trocar o cargo aplica na hora (com confirmação).
   const [draftRole, setDraftRole] = useState<MemberRole>(mentee.role ?? "mentee");
@@ -356,7 +374,7 @@ function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Pla
 
   const badge = STATUS_BADGE[mentee.status];
   const owner = isOwner(mentee);
-  const showTerms = isApproved && (mentee.role ?? "mentee") === "mentee";
+  const showTerms = !limited && isApproved && (mentee.role ?? "mentee") === "mentee";
   const [editingTerms, setEditingTerms] = useState(false);
 
   return (
@@ -385,8 +403,9 @@ function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Pla
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {(!limited || !isApproved) && (
         <Select
-          items={ROLE_LABELS}
+          items={limited ? { mentee: ROLE_LABELS.mentee, mentor: ROLE_LABELS.mentor } : ROLE_LABELS}
           value={owner ? "admin" : shownRole}
           onValueChange={handleRoleChange}
           disabled={busy || owner}
@@ -396,15 +415,16 @@ function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Pla
             <SelectValue placeholder="Cargo" />
           </SelectTrigger>
           <SelectContent>
-            {(["mentee", "mentor", "admin"] as MemberRole[]).map((role) => (
+            {((limited ? ["mentee", "mentor"] : ["mentee", "mentor", "admin"]) as MemberRole[]).map((role) => (
               <SelectItem key={role} value={role}>
                 {ROLE_LABELS[role]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        )}
 
-        {isApproved && mentee.role === "mentee" && (
+        {!limited && isApproved && mentee.role === "mentee" && (
           <Select
             items={{
               [NO_PLAN]: "Sem plano (1/semana)",
@@ -441,7 +461,7 @@ function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Pla
           </Button>
         )}
 
-        {mentee.status !== "rejected" && !owner && (
+        {mentee.status !== "rejected" && !owner && (!limited || !isApproved) && (
           <Button
             size="sm"
             variant="outline"
@@ -454,7 +474,7 @@ function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Pla
           </Button>
         )}
 
-        {isApproved && mentee.user_id && !owner && (
+        {!limited && isApproved && mentee.user_id && !owner && (
           <Button size="sm" variant="outline" onClick={handleViewAs} disabled={busy} className="gap-1.5">
             {isOpeningView ? <Loader2 className="size-3.5 animate-spin" /> : <Eye className="size-3.5" />}
             Ver como
@@ -474,7 +494,7 @@ function MenteeRow({ mentee, plans, today }: { mentee: ManagedMentee; plans: Pla
           </Button>
         )}
 
-        {!owner && (
+        {!limited && !owner && (
           <Button
             variant="ghost"
             size="icon-sm"

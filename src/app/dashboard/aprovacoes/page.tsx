@@ -3,17 +3,38 @@ import { MenteesManager } from "@/components/dashboard/mentees-manager";
 import { requireMentor } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ApprovedMentee, Booking, Plan } from "@/lib/types";
-import { ShieldAlert } from "lucide-react";
+import { isOwner } from "@/lib/owner";
 
 export default async function AprovacoesPage() {
   const { supabase, profile, mentorModeActive } = await requireMentor();
 
+  // Mentor (ou admin no Modo Mentor): cadastros pendentes ou reprovados (menos
+  // admin), com Aprovar como Mentorado/Mentor e Reprovar. Mentor não lê approved_mentees pela
+  // RLS, então a leitura é pela service role — já filtrada aqui.
   if (!profile.is_admin || mentorModeActive) {
+    const { data: rows } = await createAdminClient()
+      .from("approved_mentees")
+      .select("*")
+      .in("status", ["pending", "rejected"])
+      .or("role.is.null,role.neq.admin")
+      .order("created_at", { ascending: false });
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    const list = ((rows as ApprovedMentee[]) ?? [])
+      .filter((m) => !isOwner(m))
+      .map((m) => ({ ...m, plan: null, usedCalls: 0, totalCalls: null, endDate: null }));
+
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-20 text-center">
-        <ShieldAlert className="size-8 text-muted-foreground" />
-        <p className="text-sm font-medium">Acesso restrito</p>
-        <p className="text-sm text-muted-foreground">Só administradores podem aprovar mentorados.</p>
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight">Aprovações</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Todo cadastro novo cai aqui como pendente. Escolha o cargo (Mentorado ou Mentor) e
+            aprove para liberar o acesso, ou reprove para bloquear. Plano, cargo de admin e quem já
+            está aprovado ficam com os admins.
+          </p>
+        </div>
+
+        <MenteesManager mentees={list} plans={[]} today={today} limited />
       </div>
     );
   }
