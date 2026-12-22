@@ -3,7 +3,7 @@ import { requireMentor } from "@/lib/auth/session";
 import { quadroProdutos } from "@/lib/mentorias/conteudo";
 import { listCreatives, listProducts } from "@/lib/mentee-area/service";
 import { ActionButton, ActionForm } from "@/components/admin/action-form";
-import { Badge, Button, Card, EmptyState, Input, PageHeader, Select, buttonClass } from "@/components/ui/primitives";
+import { Avatar, Badge, Button, Card, EmptyState, Input, PageHeader, Progress, Select, buttonClass } from "@/components/ui/primitives";
 import { apagarCriativo, apagarProduto, salvarCriativo, salvarProduto } from "@/app/admin/paridade-actions";
 import type { Creative } from "@/lib/mentee-area/types";
 
@@ -84,29 +84,45 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Produtos" description="Todos os produtos dos mentorados. Validado = pelo menos um criativo validado." />
-      <form className="mb-4 flex flex-wrap gap-2">
-        <Input name="q" defaultValue={sp.q} placeholder="Buscar produto ou mentorado" className="max-w-xs" />
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[["Produtos", rows.length, "text-fg"], ["Validados", rows.filter((r) => r.validated).length, "text-ok"], ["Não validados", rows.filter((r) => !r.validated).length, "text-gold-light"], ["Mentorados com produto", new Set(rows.map((r) => r.mentee_id)).size, "text-fg"]].map(([l, v, c]) => (
+          <Card key={l as string} className="px-5 py-4"><div className="text-[12px] text-fg-3">{l}</div><div className={`text-[28px] font-semibold leading-tight num ${c}`}>{v}</div></Card>
+        ))}
+      </div>
+      <form className="mb-5 flex flex-wrap gap-2">
+        <Input name="q" defaultValue={sp.q} placeholder="Buscar produto ou mentorado" className="w-72" />
         <Select name="status" defaultValue={sp.status ?? ""} className="w-44" aria-label="Status"><option value="">Todos · {rows.length}</option><option value="validado">Validado · {rows.filter((r) => r.validated).length}</option><option value="nao">Não validado · {rows.filter((r) => !r.validated).length}</option></Select>
         <Select name="ordem" defaultValue={ordem} className="w-52" aria-label="Ordenar">{Object.entries(SORTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         <Button type="submit">Filtrar</Button>
       </form>
-      <Card>
-        {!list.length ? <EmptyState title="Nenhum produto" /> : (
-          <ul className="divide-y divide-line-soft">
-            {list.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                <Link href={`/admin/produtos?mentorado=${r.mentee_id}`} className="min-w-0 flex-1">
-                  <div className="truncate text-[13.5px] font-medium">{r.name}</div>
-                  <div className="truncate text-[12px] text-fg-3">{r.mentee} · {r.creatives ? `${r.validated} de ${r.creatives} criativos validados` : "Sem criativos"} · atualizado {new Date(r.updated_at).toLocaleDateString("pt-BR")}</div>
-                </Link>
-                <Badge tone={r.validated ? "ok" : "gold"}>{r.validated ? "Validado" : "Não validado"}</Badge>
+
+      {!list.length ? <Card><EmptyState title="Nenhum produto" /></Card> : (
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          {list.map((r) => (
+            <Card key={r.id} className="flex flex-col overflow-hidden">
+              <div className={`h-1 ${r.validated ? "bg-ok" : "bg-gold"}`} />
+              <Link href={`/admin/produtos?mentorado=${r.mentee_id}`} className="block flex-1 space-y-4 p-5 transition-colors hover:bg-elevated/40">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="line-clamp-2 text-[16px] font-semibold leading-snug">{r.name}</div>
+                    <div className="mt-2 flex items-center gap-2"><Avatar name={r.mentee} size={22} /><span className="truncate text-[12.5px] text-fg-2">{r.mentee}</span></div>
+                  </div>
+                  <Badge tone={r.validated ? "ok" : "gold"}>{r.validated ? "Validado" : "Não validado"}</Badge>
+                </div>
+                <div>
+                  <div className="mb-1.5 flex justify-between text-[12px]"><span className="text-fg-3">Criativos validados</span><span className="text-fg-2 num">{r.creatives ? `${r.validated} de ${r.creatives}` : "Sem criativos"}</span></div>
+                  <Progress value={r.creatives ? (100 * r.validated) / r.creatives : 0} tone={r.validated ? "ok" : "gold"} />
+                </div>
+              </Link>
+              <div className="flex items-center gap-2 border-t border-line-soft bg-bg-2/40 px-5 py-3">
+                <span className="mr-auto text-[11.5px] text-fg-3">Atualizado {new Date(r.updated_at).toLocaleDateString("pt-BR")}</span>
                 {r.sales_page_link && <a href={r.sales_page_link} target="_blank" rel="noreferrer" className={buttonClass("outline", "sm")}>Página</a>}
                 {r.creative_drive_link && <a href={r.creative_drive_link} target="_blank" rel="noreferrer" className={buttonClass("outline", "sm")}>Drive</a>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
     </>
   );
 }
