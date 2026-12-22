@@ -2,6 +2,8 @@ import { requireAdmin } from "@/lib/auth/session";
 import { asUser } from "@/lib/db/client";
 import { Avatar, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { NewStaffButton, RemoveStaffButton, ResendInviteButton } from "@/components/admin/people-forms";
+import { verComo } from "@/app/admin/paridade-actions";
+import { Button } from "@/components/ui/primitives";
 import { isOwner } from "@/lib/mentorias/dono";
 import { relativeTime } from "@/lib/utils";
 
@@ -24,9 +26,9 @@ export default async function TeamPage() {
             <li key={t.id} className="flex flex-wrap items-center gap-4 px-6 py-4">
               <Avatar name={t.full_name} size={38} />
               <div className="min-w-0 flex-1"><div className="text-[14px] font-medium">{t.full_name}</div><div className="text-[12.5px] text-fg-3">{t.email} · último acesso {relativeTime(t.last_seen_at)}</div></div>
-              <span className="text-[12.5px] text-fg-2 num">{t.students} mentorado(s)</span>
               <div className="flex gap-1.5">{t.roles.map((r) => <Badge key={r} tone={r === "superadmin" ? "gold" : "neutral"}>{ROLE[r]}</Badge>)}</div>
               {t.status === "invited" ? <ResendInviteButton userId={t.id} /> : t.status === "suspended" ? <Badge tone="bad">Suspenso</Badge> : null}
+              {t.id !== admin.id && t.status === "active" && <form action={verComo}><input type="hidden" name="email" value={t.email} /><Button size="sm" variant="outline">Ver como</Button></form>}
               {t.id !== admin.id && !isOwner({ id: t.id }) && <RemoveStaffButton userId={t.id} name={t.full_name} roles={t.roles} />}
             </li>
           ))}
