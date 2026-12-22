@@ -220,7 +220,7 @@ export async function credits(email?: string) {
   return sys((tx) => tx.q<CreditRow>(
     `select a.email, a.full_name, a.status, a.plan_id, p.name as plan_name, a.starts_at::text, a.total_calls_override, a.duration_days_override,
             coalesce(a.total_calls_override, p.total_calls) as total_calls, coalesce(a.duration_days_override, p.duration_days) as duration_days,
-            (select count(*)::int from public.bookings b where b.mentee_email = a.email and b.status in ('concluida', 'no_show')) as used,
+            ((select count(*)::int from public.bookings b where b.mentee_email = a.email and b.status in ('concluida', 'no_show')) + a.calls_adjust) as used,
             (select count(*)::int from public.bookings b where b.mentee_email = a.email and b.status = 'confirmada' and b.starts_at > now()) as booked,
             (select min(b.starts_at)::text from public.bookings b where b.mentee_email = a.email and b.status = 'confirmada' and b.starts_at > now()) as next_call
        from public.approved_mentees a left join public.plans p on p.id = a.plan_id
@@ -231,4 +231,33 @@ export async function setMenteePlan(email: string, input: { planId: string | nul
   await sys((tx) => tx.q(
     `update public.approved_mentees set plan_id = $2, starts_at = $3, total_calls_override = $4, duration_days_override = $5 where email = $1`,
     [email.toLowerCase(), input.planId, input.startsAt, input.totalOverride, input.durationOverride]));
+}
+
+/**
+ * Ajuste manual: define quantas chamadas o mentorado já fez e quantas restam.
+ * Feitas = chamadas reais + ajuste; total (só dele) = feitas + restantes.
+ */
+export async function setMenteeCalls(email: string, feitas: number, restantes: number) {
+  return sys(async (tx) => {
+    const e = email.toLowerCase();
+    const [r] = await tx.q<{ n: number }>(`select count(*)::int as n from public.bookings where mentee_email = $1 and status in ('concluida', 'no_show')`, [e]);
+    const [a] = await tx.q(`select 1 from public.approved_mentees where email = $1`, [e]);
+    if (!a) return { ok: false as const, error: "Mentorado não encontrado no agendamento." };
+    await tx.q(`update public.approved_mentees set calls_adjust = $2, total_calls_override = $3 where email = $1`, [e, feitas - (r?.n ?? 0), feitas + restantes]);
+    return { ok: true as const };
+  });
+}
+
+/** Bloqueio manual do acesso ao agendamento: "duration" (prazo), "calls" (chamadas) ou null para liberar. */
+export async function setAccessBlock(email: string, block: "duration" | "calls" | null, note: string | null) {
+  await sys((tx) => tx.q(`update public.approved_mentees set access_block = $2, access_block_note = $3 where email = $1`, [email.toLowerCase(), block, block ? note : null]));
+}
+
+/** Chamadas marcadas (confirmadas, de agora em diante) do mentorado. */
+export async function menteeUpcoming(email: string) {
+  return sys((tx) => tx.q<StaffBooking>(
+    `select b.id, b.mentor_id, p.full_name as mentor_name, b.mentee_name, b.mentee_email, b.mentee_phone, b.notes,
+            b.starts_at::text, b.ends_at::text, b.status, coalesce(p.timezone, 'America/Sao_Paulo') as timezone
+       from public.bookings b left join public.profiles p on p.id = b.mentor_id
+      where b.mentee_email = $1 and b.status = 'confirmada' and b.ends_at > now() order by b.starts_at`, [email.toLowerCase()]));
 }

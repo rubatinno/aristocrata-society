@@ -36,11 +36,11 @@ const weekMsg = (limit: number) => limit === 1
   : `Você atingiu o limite de ${limit} chamadas por semana do seu plano. Você poderá marcar novamente a partir de domingo.`;
 
 const longDate = (d: Date) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
-function expiredMsg(i: { reason: "duration" | "calls"; startsAt: string; endDate: Date | null; used?: number; limit?: number }) {
+function expiredMsg(i: { reason: "duration" | "calls"; startsAt: string; endDate: Date | null; used?: number; limit?: number; note?: string | null }) {
   const start = longDate(new Date(`${i.startsAt}T12:00:00Z`));
   const periodo = i.endDate ? `${start} até ${longDate(i.endDate)}` : `Início em ${start}`;
-  const motivo = i.reason === "duration" ? "o prazo da sua mentoria chegou ao fim." : `o número de chamadas do seu plano foi atingido (${i.used} de ${i.limit} chamadas realizadas).`;
-  return ["Sua mentoria chegou ao fim.", "", `Período: ${periodo}`, `Motivo: ${motivo}`, "", "Obrigado por todo esse tempo com a gente e por confiar na Aristocrata Society!", "Para consultar a renovação, fale com a gente pelo grupo do WhatsApp da mentoria."].join("\n");
+  const motivo = i.note?.trim() ? i.note.trim() : i.reason === "duration" ? "o prazo da sua mentoria chegou ao fim." : `o número de chamadas do seu plano foi atingido (${i.used} de ${i.limit} chamadas realizadas).`;
+  return ["Sua mentoria chegou ao fim.", "", `Período: ${periodo}`, `Motivo: ${motivo}`, "", "Obrigado por todo esse tempo com a gente e por confiar na Aristocrata Society!", "Para renovar, fale com a gente: https://delfrancco.com/whatsapp"].join("\n");
 }
 
 export interface MentorRow {
@@ -51,13 +51,14 @@ export interface MentorRow {
 interface Approval {
   id: string; email: string; full_name: string | null; phone: string | null; status: "pending" | "approved" | "rejected";
   role: string; plan_id: string | null; starts_at: string; total_calls_override: number | null; duration_days_override: number | null;
+  calls_adjust: number; access_block: "duration" | "calls" | null; access_block_note: string | null;
 }
 interface Plan { calls_per_week: number | null; calls_per_month: number | null; total_calls: number | null; duration_days: number | null }
 
 const norm = (e: string) => e.trim().toLowerCase();
 
 async function approvalOf(tx: Tx, email: string) {
-  const [a] = await tx.q<Approval>(`select id, email, full_name, phone, status, role, plan_id, starts_at::text, total_calls_override, duration_days_override from public.approved_mentees where email = $1`, [norm(email)]);
+  const [a] = await tx.q<Approval>(`select id, email, full_name, phone, status, role, plan_id, starts_at::text, total_calls_override, duration_days_override, calls_adjust, access_block, access_block_note from public.approved_mentees where email = $1`, [norm(email)]);
   return a ?? null;
 }
 async function planOf(tx: Tx, id: string | null) {
@@ -73,7 +74,8 @@ async function countBookings(tx: Tx, email: string, from?: Date, to?: Date) {
   return r?.n ?? 0;
 }
 export async function callNumberOf(tx: Tx, email: string) {
-  const [r] = await tx.q<{ n: number }>(`select count(*)::int as n from public.bookings where mentee_email = $1 and status in ('concluida', 'no_show')`, [norm(email)]);
+  const [r] = await tx.q<{ n: number }>(
+    `select (count(*) + coalesce((select calls_adjust from public.approved_mentees where email = $1), 0))::int as n from public.bookings where mentee_email = $1 and status in ('concluida', 'no_show')`, [norm(email)]);
   return (r?.n ?? 0) + 1;
 }
 async function mentorRow(tx: Tx, id: string) {
@@ -116,9 +118,11 @@ async function planEnded(tx: Tx, a: Approval, plan: Awaited<ReturnType<typeof pl
   const durationDays = a.duration_days_override ?? plan?.duration_days ?? null;
   const totalCalls = a.total_calls_override ?? plan?.total_calls ?? null;
   const planEnd = durationDays ? planEndUtc(a.starts_at, durationDays) : null;
+  // Bloqueio manual da equipe: vale mesmo com prazo e chamadas sobrando.
+  if (a.access_block) return { reason: a.access_block, message: expiredMsg({ reason: a.access_block, startsAt: a.starts_at, endDate: planEnd, used: (await countBookings(tx, a.email)) + a.calls_adjust, limit: totalCalls ?? undefined, note: a.access_block_note }) };
   if (planEnd && now > planEnd) return { reason: "duration" as const, message: expiredMsg({ reason: "duration", startsAt: a.starts_at, endDate: planEnd }) };
   if (totalCalls) {
-    const total = await countBookings(tx, a.email);
+    const total = (await countBookings(tx, a.email)) + a.calls_adjust;
     if (total >= totalCalls) return { reason: "calls" as const, message: expiredMsg({ reason: "calls", startsAt: a.starts_at, endDate: planEnd, used: total, limit: totalCalls }) };
   }
   return null;
@@ -252,11 +256,13 @@ export async function menteeStanding(email: string, now = new Date()) {
     const plan = await planOf(tx, a.plan_id);
     const ended = a.status === "approved" ? await planEnded(tx, a, plan, now) : null;
     const [used] = await tx.q<{ n: number }>(`select count(*)::int as n from public.bookings where mentee_email = $1 and status in ('concluida', 'no_show')`, [norm(email)]);
+    const usedTotal = (used?.n ?? 0) + a.calls_adjust;
     const [planName] = a.plan_id ? await tx.q<{ name: string }>(`select name from public.plans where id = $1`, [a.plan_id]) : [];
     const durationDays = a.duration_days_override ?? plan?.duration_days ?? null;
     return {
       status: a.status, role: a.role, planName: planName?.name ?? null,
-      totalCalls: a.total_calls_override ?? plan?.total_calls ?? null, used: used?.n ?? 0,
+      totalCalls: a.total_calls_override ?? plan?.total_calls ?? null, used: usedTotal, adjust: a.calls_adjust, realUsed: used?.n ?? 0,
+      block: a.access_block, blockNote: a.access_block_note,
       callsPerWeek: plan?.calls_per_week ?? DEFAULT_CALLS_PER_WEEK,
       callsPerMonth: plan?.calls_per_month ?? null,
       startsAt: a.starts_at, endsAt: durationDays ? planEndUtc(a.starts_at, durationDays).toISOString().slice(0, 10) : null,

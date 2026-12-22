@@ -124,3 +124,25 @@ export async function setMenteePlanAction(email: string, input: { planId: string
   revalidatePath("/admin/mentorados", "layout");
   return { ok: true };
 }
+
+export async function setMenteeCallsAction(email: string, feitas: number, restantes: number): Promise<R> {
+  const admin = await requireAdmin();
+  const p = z.object({ email: z.string().email(), feitas: z.number().int().min(0).max(500), restantes: z.number().int().min(0).max(500) }).safeParse({ email, feitas, restantes });
+  if (!p.success) return { ok: false, error: "Informe números inteiros de 0 a 500." };
+  const r = await eq.setMenteeCalls(p.data.email, p.data.feitas, p.data.restantes);
+  if (!r.ok) return r;
+  await asUser(admin.id, (tx) => audit(tx, admin.id, "mentee.calls", "approved_mentees", null, p.data));
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function setAccessBlockAction(email: string, block: "duration" | "calls" | null, note: string): Promise<R> {
+  const admin = await requireAdmin();
+  const p = z.object({ email: z.string().email(), block: z.enum(["duration", "calls"]).nullable(), note: z.string().trim().max(400) }).safeParse({ email, block, note });
+  if (!p.success) return { ok: false, error: "Dados inválidos." };
+  await eq.setAccessBlock(p.data.email, p.data.block, p.data.note || null);
+  await asUser(admin.id, (tx) => audit(tx, admin.id, p.data.block ? "mentee.blocked" : "mentee.unblocked", "approved_mentees", null, { email: p.data.email, block: p.data.block }));
+  revalidatePath("/admin", "layout");
+  revalidatePath("/app", "layout");
+  return { ok: true };
+}

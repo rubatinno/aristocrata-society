@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { requireStaff } from "@/lib/auth/session";
 import { asUser, isDemo, isLocal } from "@/lib/db/client";
-import { MenteePlanButton } from "@/components/admin/mentorias-ui";
-import { credits, listPlans } from "@/lib/mentorias/equipe";
+import { BookingActions, MenteeAccessButton, MenteeCallsButton, MenteePlanButton } from "@/components/admin/mentorias-ui";
+import { credits, listPlans, menteeUpcoming } from "@/lib/mentorias/equipe";
 import { chamadasPorMes, menteeStanding, type MesChamadas } from "@/lib/mentorias/service";
 import { historicoAgendamento } from "@/lib/mentorias/historico";
 import { periodoDe, relatorioDoMentorado } from "@/lib/student/relatorio";
@@ -70,10 +70,11 @@ export default async function StudentDetail({ params, searchParams }: { params: 
   }
 
   // Plano no agendamento: situação (encerrado?) e dados para trocar plano/validade.
-  const [standing, planRow, plans] = await Promise.all([
+  const [standing, planRow, plans, upcoming] = await Promise.all([
     menteeStanding(p.email).catch(() => null),
     staff.isAdmin ? credits(p.email).then((r) => r[0] ?? null).catch(() => null) : null,
     staff.isAdmin ? listPlans().catch(() => []) : [],
+    menteeUpcoming(p.email).catch(() => []),
   ]);
   let meses: MesChamadas[] = [];
   if (tab === "relatorio" && data.relatorio) {
@@ -107,7 +108,7 @@ export default async function StudentDetail({ params, searchParams }: { params: 
               {p.status === "invited" && <Badge>Convite pendente</Badge>}{p.status === "suspended" && <Badge tone="bad">Suspenso</Badge>}
               {p.status === "active" && !p.onboarding_completed_at && <Badge>Jornada não personalizada</Badge>}{p.is_demo && <Badge tone="gold">Demo</Badge>}
               {p.approval === "pending" && <Badge tone="gold">Aguardando aprovação</Badge>}{p.approval === "rejected" && <Badge tone="bad">Recusado</Badge>}
-              {standing?.ended && <Badge tone="bad">{standing.ended.reason === "calls" ? "Chamadas do plano esgotadas" : "Plano vencido"}</Badge>}
+              {standing?.ended && <Badge tone="bad">{standing.block ? "Acesso restrito · " : ""}{standing.ended.reason === "calls" ? "Chamadas do plano esgotadas" : "Plano vencido"}</Badge>}
             </div>
             {standing && (
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
@@ -122,11 +123,30 @@ export default async function StudentDetail({ params, searchParams }: { params: 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           {p.approval !== "approved" && <ApprovalButtons studentId={p.id} />}
           {staff.isAdmin && <MentorSelect studentId={p.id} mentors={data.mentors} current={data.mentor?.id ?? null} />}
+          {staff.isAdmin && standing && <MenteeCallsButton email={p.email} feitas={standing.used} restantes={standing.totalCalls != null ? Math.max(0, standing.totalCalls - standing.used) : null} />}
+          {staff.isAdmin && standing && <MenteeAccessButton email={p.email} block={standing.block} note={standing.blockNote} />}
           {d && <RegenerateButton studentId={p.id} />}
           {staff.isAdmin && <ResetDiagnosisButton studentId={p.id} />}
           <MentorTaskButton studentId={p.id} />
         </div>
       </div>
+
+      {upcoming.length > 0 && (
+        <Card className="mb-6 p-5 print:hidden">
+          <div className="mb-3 text-[15px] font-semibold">Chamadas marcadas <span className="text-fg-3 num">({upcoming.length})</span></div>
+          <div className="divide-y divide-line">
+            {upcoming.map((b) => (
+              <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div>
+                  <div className="text-[14px] font-medium">{new Date(b.starts_at).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</div>
+                  <div className="text-[12.5px] text-fg-3">com {b.mentor_name ?? "Mentor"}</div>
+                </div>
+                <BookingActions id={b.id} status={b.status} startsAt={b.starts_at} mentorId={b.mentor_id} mentors={data.mentors} isAdmin={staff.isAdmin} />
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="mb-6 flex gap-1 overflow-x-auto border-b border-line print:hidden">
         {TABS.filter(([t]) => t !== "historico" || staff.isAdmin).map(([t, l]) => (

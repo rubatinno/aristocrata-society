@@ -8,7 +8,7 @@ import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui/pr
 import { Dialog } from "@/components/ui/dialog";
 import {
   createManualBooking, deletePlanAction, rescheduleBooking, saveDateAvailability, saveMentorSettings,
-  savePlanAction, saveWeeklyAvailability, setBookingStatus, setMenteePlanAction,
+  savePlanAction, saveWeeklyAvailability, setAccessBlockAction, setBookingStatus, setMenteeCallsAction, setMenteePlanAction,
 } from "@/app/admin/mentorias-actions";
 import { WEEKDAYS } from "@/lib/utils";
 
@@ -223,6 +223,58 @@ export function MenteePlanButton({ email, current, plans }: { email: string; cur
           <Field label="Total de chamadas (só dele)" htmlFor="mp-t" hint="Vazio = o do plano"><Input id="mp-t" name="t" type="number" min={1} defaultValue={current.totalOverride ?? ""} /></Field>
           <Field label="Duração em dias (só dele)" htmlFor="mp-d" hint="Vazio = o do plano"><Input id="mp-d" name="d" type="number" min={1} defaultValue={current.durationOverride ?? ""} /></Field>
           <div className="col-span-2 flex justify-end pt-1"><Button type="submit" variant="primary" disabled={pending}>Salvar</Button></div>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+
+/* ---------------------------------------- chamadas e acesso do mentorado */
+
+export function MenteeCallsButton({ email, feitas, restantes }: { email: string; feitas: number; restantes: number | null }) {
+  const [open, setOpen] = useState(false);
+  const { pending, run } = useRun();
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Ajustar chamadas</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Ajustar chamadas" description={`${email} · o total do plano deste mentorado passa a ser feitas + restantes.`}>
+        <form className="grid grid-cols-2 gap-3" onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          run(() => setMenteeCallsAction(email, Number(f.get("feitas")), Number(f.get("rest"))), "Chamadas atualizadas.", () => setOpen(false));
+        }}>
+          <Field label="Chamadas realizadas" htmlFor="mc-f"><Input id="mc-f" name="feitas" type="number" min={0} max={500} required defaultValue={feitas} /></Field>
+          <Field label="Chamadas restantes" htmlFor="mc-r"><Input id="mc-r" name="rest" type="number" min={0} max={500} required defaultValue={restantes ?? 0} /></Field>
+          <p className="col-span-2 text-[12px] text-fg-3">Mexer aqui não cria nem apaga chamadas: ajusta só a contagem. Chamadas reais continuam somando.</p>
+          <div className="col-span-2 flex justify-end pt-1"><Button type="submit" variant="primary" disabled={pending}>Salvar</Button></div>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+
+export function MenteeAccessButton({ email, block, note }: { email: string; block: "duration" | "calls" | null; note: string | null }) {
+  const [open, setOpen] = useState(false);
+  const { pending, run } = useRun();
+  return (
+    <>
+      <Button size="sm" variant={block ? "primary" : "outline"} onClick={() => setOpen(true)}>{block ? "Acesso restrito · editar" : "Restringir acesso"}</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Acesso ao agendamento" description={`${email} · o mentorado vê a mensagem de mentoria encerrada e não marca novas chamadas.`}>
+        <form className="space-y-4" onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const v = String(f.get("block"));
+          run(() => setAccessBlockAction(email, v === "" ? null : (v as "duration"), String(f.get("note") ?? "")), v === "" ? "Acesso liberado." : "Acesso restrito.", () => setOpen(false));
+        }}>
+          <Field label="Situação" htmlFor="ma-b">
+            <Select id="ma-b" name="block" defaultValue={block ?? ""}>
+              <option value="">Liberado (segue as regras do plano)</option>
+              <option value="duration">Restrito: prazo esgotado</option>
+              <option value="calls">Restrito: número de chamadas esgotado</option>
+            </Select>
+          </Field>
+          <Field label="Mensagem para o mentorado (opcional)" htmlFor="ma-n" hint="Vazio = mensagem padrão do motivo escolhido"><Textarea id="ma-n" name="note" rows={3} maxLength={400} defaultValue={note ?? ""} /></Field>
+          <div className="flex justify-end"><Button type="submit" variant="primary" disabled={pending}>Salvar</Button></div>
         </form>
       </Dialog>
     </>

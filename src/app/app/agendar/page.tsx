@@ -18,7 +18,8 @@ export default async function BookPage() {
       <>
         <PageHeader title="Agendar chamada" description="Horários reais dos mentores, com as regras do seu plano." />
         <Card><EmptyState icon={<Lock size={20} />} title="Sua mentoria chegou ao fim"
-          description={<span className="whitespace-pre-line">{standing.ended.message.split("\n").slice(1).join("\n").trim()}</span>} /></Card>
+          description={<span className="whitespace-pre-line">{standing.ended.message.split("\n").slice(1).join("\n").trim()}</span>}
+          action={<a href="https://delfrancco.com/whatsapp" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-gold px-5 py-2.5 text-[13.5px] font-semibold text-[#14110a] hover:opacity-90">Renovar minha mentoria</a>} /></Card>
       </>
     );
   }

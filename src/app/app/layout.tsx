@@ -31,7 +31,8 @@ export default async function StudentLayout({ children }: { children: React.Reac
       {standing?.ended && (
         <div className="mb-5 rounded-2xl border border-bad/30 bg-bad-ghost px-5 py-4 text-[13px] text-[#e59393]">
           <span className="font-semibold">Sua mentoria chegou ao fim</span>
-          {" · "}{standing.ended.reason === "calls" ? "todas as chamadas do seu plano foram realizadas" : "o prazo do seu plano terminou"}. Novas chamadas ficam bloqueadas. Para renovar, fale com a gente no grupo da mentoria.
+          {" · "}{standing.ended.reason === "calls" ? "todas as chamadas do seu plano foram realizadas" : "o prazo do seu plano terminou"}. Novas chamadas ficam bloqueadas.
+          <a href="https://delfrancco.com/whatsapp" target="_blank" rel="noopener noreferrer" className="ml-3 inline-flex rounded-full bg-gold px-4 py-1.5 text-[12.5px] font-semibold text-[#14110a] hover:opacity-90">Renovar mentoria</a>
         </div>
       )}
       {children}
