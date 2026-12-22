@@ -12,7 +12,7 @@ import { RelatorioMentorado } from "@/components/admin/relatorio-mentorado";
 import { blocksBetween } from "@/lib/student/queries";
 import { Avatar, Badge, Card, CardHeader, EmptyState, Progress, Stat } from "@/components/ui/primitives";
 import { ResendInviteButton } from "@/components/admin/people-forms";
-import { AdvancePhaseButton, LockToggle, MentorSelect, MentorTaskButton, ApprovalButtons, ProvisionButton, RegenerateButton, ResetDiagnosisButton, SuspendButton } from "@/components/admin/student-actions";
+import { AdvancePhaseButton, LockToggle, MentorTaskButton, ApprovalButtons, ProvisionButton, RegenerateButton, ResetDiagnosisButton, SuspendButton } from "@/components/admin/student-actions";
 import { KIND } from "@/components/student/kinds";
 import { TASK_STATUS } from "@/components/student/tasks-ui";
 import { BUDGETS, DIFFICULTIES, EXPERIENCE, GOALS, PERIODS, TRACKS, labelOf } from "@/lib/diagnosis/schema";
@@ -122,7 +122,6 @@ export default async function StudentDetail({ params, searchParams }: { params: 
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           {p.approval !== "approved" && <ApprovalButtons studentId={p.id} />}
-          {staff.isAdmin && <MentorSelect studentId={p.id} mentors={data.mentors} current={data.mentor?.id ?? null} />}
           {staff.isAdmin && standing && <MenteeCallsButton email={p.email} feitas={standing.used} restantes={standing.totalCalls != null ? Math.max(0, standing.totalCalls - standing.used) : null} />}
           {staff.isAdmin && standing && <MenteeAccessButton email={p.email} block={standing.block} note={standing.blockNote} />}
           {d && <RegenerateButton studentId={p.id} />}

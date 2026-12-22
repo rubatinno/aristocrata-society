@@ -64,8 +64,7 @@ export async function menteeCalls(staff: { id: string; isAdmin: boolean }): Prom
        left join b on b.email = lower(a.email)
        left join society.profiles sp on sp.email = lower(a.email) and sp.deleted_at is null
       where a.role = 'mentee'
-        and ($1::boolean or exists (select 1 from society.mentor_assignments ma where ma.student_id = sp.id and ma.mentor_id = $2 and ma.active)
-             or exists (select 1 from public.bookings x where lower(x.mentee_email) = lower(a.email) and x.mentor_id = $2))
+        and ($1::boolean or $2::uuid is not null) -- qualquer equipe vê todos os mentorados: não há mentor fixo
       order by coalesce(sp.full_name, a.full_name, a.email)`,
     [staff.isAdmin, staff.id]));
   const today = new Date().toISOString().slice(0, 10);
