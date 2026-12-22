@@ -69,13 +69,13 @@ function ResizableImageView({ node, updateAttributes, selected }: NodeViewProps)
         draggable={false}
         className={cn(
           "block max-w-full rounded-xl",
-          (selected || resizing) && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+          (selected || resizing) && "ring-2 ring-gold ring-offset-2 ring-offset-bg",
         )}
       />
       {(selected || resizing) && (
         <span
           onPointerDown={handlePointerDown}
-          className="absolute right-0 bottom-0 size-3.5 translate-x-1/2 translate-y-1/2 cursor-nwse-resize rounded-full border-2 border-primary bg-background"
+          className="absolute right-0 bottom-0 size-3.5 translate-x-1/2 translate-y-1/2 cursor-nwse-resize rounded-full border-2 border-gold bg-bg"
         />
       )}
     </NodeViewWrapper>

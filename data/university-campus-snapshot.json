@@ -1,0 +1,959 @@
+{
+ "_fonte": "GET https://app.aristocratauniversity.com.br/api/area/campus (lido em 29/11/2026 pela sessão da equipe; campus Ferramentas, Escala e Formatura ainda sem aulas)",
+ "cursos": [
+  {
+   "id": "campus_iniciacao",
+   "titulo": "Iniciação",
+   "subtitulo": "Os primeiros passos dentro da casa. Cada disciplina é uma aula e abre direto.",
+   "graus": [
+    {
+     "id": "campus_iniciacao:0",
+     "sigla": "",
+     "nome": "Disciplinas",
+     "modulos": [
+      {
+       "id": "campus_iniciacao:0:0",
+       "titulo": "Início da Jornada",
+       "aulas": [
+        {
+         "id": "c:iniciacao:1.1",
+         "titulo": "Início da Jornada",
+         "duracao": 687,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_iniciacao:0:1",
+       "titulo": "Carta de Compromisso",
+       "aulas": [
+        {
+         "id": "c:iniciacao:2.1",
+         "titulo": "Carta de Compromisso",
+         "duracao": 426,
+         "breve": false
+        },
+        {
+         "id": "c:carta",
+         "titulo": "Sua Carta de Compromisso",
+         "duracao": null,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_iniciacao:0:2",
+       "titulo": "Estrutura da Universidade",
+       "aulas": [
+        {
+         "id": "c:iniciacao:3.1",
+         "titulo": "Estrutura da Universidade",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_iniciacao:0:3",
+       "titulo": "Mapeando sua Trajetória",
+       "aulas": [
+        {
+         "id": "c:iniciacao:4.1",
+         "titulo": "Mapeando sua Trajetória",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_iniciacao:0:4",
+       "titulo": "Fórum & Jogo",
+       "aulas": [
+        {
+         "id": "c:iniciacao:5.1",
+         "titulo": "Aristoland, fórum e jogo",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campus_oferta",
+   "titulo": "Campus da Oferta",
+   "subtitulo": "Da data certa ao primeiro teste: o que vender, como modelar e como montar a oferta.",
+   "graus": [
+    {
+     "id": "campus_oferta:0",
+     "sigla": "",
+     "nome": "Disciplinas",
+     "modulos": [
+      {
+       "id": "campus_oferta:0:0",
+       "titulo": "Calendário Sazonal",
+       "aulas": [
+        {
+         "id": "c:oferta:1.1",
+         "titulo": "Um ano de oportunidades",
+         "duracao": 2132,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:1.2",
+         "titulo": "Sua data, sua sazonalidade",
+         "duracao": 1696,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:1.3",
+         "titulo": "Missão aristocrática",
+         "duracao": 315,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:1",
+       "titulo": "Mineração",
+       "aulas": [
+        {
+         "id": "c:oferta:2.1",
+         "titulo": "Mineração com o Spy",
+         "duracao": 1338,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:2.2",
+         "titulo": "Como usar as palavras-chave",
+         "duracao": 996,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:2.3",
+         "titulo": "Lendo um anúncio escalado",
+         "duracao": 437,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:2.4",
+         "titulo": "Rastreando a oferta",
+         "duracao": 649,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:2.5",
+         "titulo": "Modelando com a Forja e o Copiloto",
+         "duracao": 881,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:2",
+       "titulo": "Escolha e Modelagem",
+       "aulas": [
+        {
+         "id": "c:oferta:3.1",
+         "titulo": "Teto de escala",
+         "duracao": 1629,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:3.2",
+         "titulo": "Como escolher o nicho",
+         "duracao": 2053,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:3.3",
+         "titulo": "Os dois tipos de modelagem",
+         "duracao": 269,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:3.4",
+         "titulo": "Modelando por ângulo da oferta",
+         "duracao": 598,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:3.5",
+         "titulo": "Modelando a oferta por estrutura",
+         "duracao": 672,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:3",
+       "titulo": "Copy & Mecanismo",
+       "aulas": [
+        {
+         "id": "c:oferta:4.1",
+         "titulo": "Promessa",
+         "duracao": 572,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:4.2",
+         "titulo": "Mecanismo único",
+         "duracao": 424,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:4",
+       "titulo": "Produto",
+       "aulas": [
+        {
+         "id": "c:oferta:5.1",
+         "titulo": "Criando o produto",
+         "duracao": 819,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:5.2",
+         "titulo": "Seu primeiro entregável",
+         "duracao": 480,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:5.3",
+         "titulo": "Área do aluno",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:5",
+       "titulo": "Funil & Gamificação",
+       "aulas": [
+        {
+         "id": "c:oferta:6.5",
+         "titulo": "Os quatro tipos de funil",
+         "duracao": 900,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:6.1",
+         "titulo": "Quiz e TSL",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:oferta:6.2",
+         "titulo": "Estrutura",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:oferta:6.3",
+         "titulo": "Zenly na prática",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:oferta:6.4",
+         "titulo": "Publicar",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:6",
+       "titulo": "Checkout & Esteira",
+       "aulas": [
+        {
+         "id": "c:oferta:7.1",
+         "titulo": "Checkout e Pix",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:oferta:7.2",
+         "titulo": "Order bumps",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:oferta:7.3",
+         "titulo": "Upsell e downsell",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_oferta:0:7",
+       "titulo": "Do Zero ao Checkout",
+       "aulas": [
+        {
+         "id": "c:oferta:8.6",
+         "titulo": "SpeedRun 1 · Mineração, página e entregável",
+         "duracao": 2051,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:8.7",
+         "titulo": "SpeedRun 2 · Produto e checkout",
+         "duracao": 1321,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:8.8",
+         "titulo": "SpeedRun 3 · Order bump",
+         "duracao": 693,
+         "breve": false
+        },
+        {
+         "id": "c:oferta:8.9",
+         "titulo": "SpeedRun 4 · Criativos em imagens",
+         "duracao": 441,
+         "breve": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campus_trafego",
+   "titulo": "Campus do Tráfego Direto",
+   "subtitulo": null,
+   "graus": [
+    {
+     "id": "campus_trafego:0",
+     "sigla": "",
+     "nome": "Disciplinas",
+     "modulos": [
+      {
+       "id": "campus_trafego:0:0",
+       "titulo": "Estrutura & Ativos",
+       "aulas": [
+        {
+         "id": "c:trafego:1.1",
+         "titulo": "Iniciando sua jornada",
+         "duracao": 803,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:1.2",
+         "titulo": "Primeiro contato com o gerenciador",
+         "duracao": 576,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:1.3",
+         "titulo": "Instalando o Dolphyn + proxy",
+         "duracao": 480,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:1.4",
+         "titulo": "Criando a página",
+         "duracao": 257,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:1.5",
+         "titulo": "Criando o pixel e instalando no checkout",
+         "duracao": 277,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:1.6",
+         "titulo": "Métricas primárias e secundárias",
+         "duracao": 701,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:1",
+       "titulo": "Contingência",
+       "aulas": [
+        {
+         "id": "c:trafego:2.1",
+         "titulo": "Introdução à contingência",
+         "duracao": 357,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:2.2",
+         "titulo": "Convidando pessoas",
+         "duracao": 251,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:2",
+       "titulo": "Criativos",
+       "aulas": [
+        {
+         "id": "c:trafego:3.1",
+         "titulo": "Ganchos",
+         "duracao": 486,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:3.2",
+         "titulo": "Criativos em imagens",
+         "duracao": 999,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:3.3",
+         "titulo": "Criativo UGC",
+         "duracao": 673,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:3.4",
+         "titulo": "Criativo modelo entrega",
+         "duracao": 1286,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:3.5",
+         "titulo": "O demonstrativo para o criativo",
+         "duracao": 743,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:3.6",
+         "titulo": "Variações de criativos",
+         "duracao": 610,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:3",
+       "titulo": "Teste de Criativos",
+       "aulas": [
+        {
+         "id": "c:trafego:4.1",
+         "titulo": "ABO x CBO",
+         "duracao": 448,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:4.2",
+         "titulo": "Subindo na prática",
+         "duracao": 527,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:4.3",
+         "titulo": "CPA máximo x ideal",
+         "duracao": 527,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:4.4",
+         "titulo": "Otimizando teste de criativos (teto de escala alto)",
+         "duracao": 895,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:4",
+       "titulo": "Leitura de Métricas",
+       "aulas": [
+        {
+         "id": "c:trafego:5.1",
+         "titulo": "Cenários de teste",
+         "duracao": 387,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:5.2",
+         "titulo": "E se não vender no teste",
+         "duracao": 633,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:5",
+       "titulo": "Escala por Nivelamento",
+       "aulas": [
+        {
+         "id": "c:trafego:6.4",
+         "titulo": "N0, N1, N2 e N3",
+         "duracao": 1350,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:6.5",
+         "titulo": "Nivelamento simulado",
+         "duracao": 508,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:6.6",
+         "titulo": "Nivelamento duplicando",
+         "duracao": 610,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:6.7",
+         "titulo": "Nivelamento ao vivo: 27 escalas na prática",
+         "duracao": 1176,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:6.8",
+         "titulo": "Otimizando pré-escala (dia 1)",
+         "duracao": 998,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:6.1",
+         "titulo": "Escala horizontal x vertical",
+         "duracao": 591,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:6",
+       "titulo": "Tracking",
+       "aulas": [
+        {
+         "id": "c:trafego:7.1",
+         "titulo": "Introdução ao trackeamento",
+         "duracao": 338,
+         "breve": false
+        },
+        {
+         "id": "c:trafego:7.2",
+         "titulo": "Trackeando na prática",
+         "duracao": 605,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_trafego:0:7",
+       "titulo": "Do Zero até a Escala",
+       "aulas": [
+        {
+         "id": "c:trafego:8.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:trafego:8.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campus_organico",
+   "titulo": "Campus do Orgânico",
+   "subtitulo": null,
+   "graus": [
+    {
+     "id": "campus_organico:0",
+     "sigla": "",
+     "nome": "Disciplinas",
+     "modulos": [
+      {
+       "id": "campus_organico:0:0",
+       "titulo": "Posicionamento",
+       "aulas": [
+        {
+         "id": "c:organico:1.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:organico:1.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_organico:0:1",
+       "titulo": "Conteúdo que Vende",
+       "aulas": [
+        {
+         "id": "c:organico:2.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:organico:2.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:organico:2.3",
+         "titulo": "Aula 3",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_organico:0:2",
+       "titulo": "TikTok",
+       "aulas": [
+        {
+         "id": "c:organico:3.1",
+         "titulo": "Introdução ao TikTok",
+         "duracao": 548,
+         "breve": false
+        },
+        {
+         "id": "c:organico:3.2",
+         "titulo": "Treinando o algoritmo",
+         "duracao": 381,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_organico:0:3",
+       "titulo": "Instagram",
+       "aulas": [
+        {
+         "id": "c:organico:4.1",
+         "titulo": "Introdução ao Instagram",
+         "duracao": 834,
+         "breve": false
+        },
+        {
+         "id": "c:organico:4.2",
+         "titulo": "Stories que engajam",
+         "duracao": 496,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_organico:0:4",
+       "titulo": "Captando Leads com Palavras",
+       "aulas": [
+        {
+         "id": "c:organico:5.1",
+         "titulo": "Introdução ao ManyChat",
+         "duracao": 460,
+         "breve": false
+        },
+        {
+         "id": "c:organico:5.2",
+         "titulo": "Comentário na publicação",
+         "duracao": 235,
+         "breve": false
+        },
+        {
+         "id": "c:organico:5.3",
+         "titulo": "Resposta nos stories",
+         "duracao": 234,
+         "breve": false
+        },
+        {
+         "id": "c:organico:5.4",
+         "titulo": "Aumentando o engajamento nos stories",
+         "duracao": 365,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_organico:0:5",
+       "titulo": "Lives",
+       "aulas": [
+        {
+         "id": "c:organico:6.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:organico:6.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campus_disparos",
+   "titulo": "Campus de Disparos",
+   "subtitulo": null,
+   "graus": [
+    {
+     "id": "campus_disparos:0",
+     "sigla": "",
+     "nome": "Disciplinas",
+     "modulos": [
+      {
+       "id": "campus_disparos:0:0",
+       "titulo": "Infraestrutura & Chip",
+       "aulas": [
+        {
+         "id": "c:disparos:1.1",
+         "titulo": "Chip físico x virtual",
+         "duracao": 361,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:1.2",
+         "titulo": "Comprando chip virtual",
+         "duracao": 164,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:1.3",
+         "titulo": "Recuperando chip físico",
+         "duracao": 290,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_disparos:0:1",
+       "titulo": "Aquecimento",
+       "aulas": [
+        {
+         "id": "c:disparos:2.1",
+         "titulo": "Introdução ao aquecimento",
+         "duracao": 445,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_disparos:0:2",
+       "titulo": "Grupos & Listas",
+       "aulas": [
+        {
+         "id": "c:disparos:3.1",
+         "titulo": "Instalação",
+         "duracao": 204,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:3.2",
+         "titulo": "Encontrando grupos potenciais",
+         "duracao": 681,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:3.3",
+         "titulo": "Grupos com página de captura",
+         "duracao": 141,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:3.4",
+         "titulo": "Extraindo contatos",
+         "duracao": 208,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_disparos:0:3",
+       "titulo": "Copy para Disparos",
+       "aulas": [
+        {
+         "id": "c:disparos:4.1",
+         "titulo": "A copy na prática",
+         "duracao": 1004,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:4.2",
+         "titulo": "Gerando áudios + acervo",
+         "duracao": 450,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_disparos:0:4",
+       "titulo": "Disparos na Prática",
+       "aulas": [
+        {
+         "id": "c:disparos:5.1",
+         "titulo": "Criando o fluxo de disparo",
+         "duracao": 354,
+         "breve": false
+        },
+        {
+         "id": "c:disparos:5.2",
+         "titulo": "Realizando o primeiro disparo",
+         "duracao": 212,
+         "breve": false
+        }
+       ]
+      },
+      {
+       "id": "campus_disparos:0:5",
+       "titulo": "Mestre do X1",
+       "aulas": [
+        {
+         "id": "c:disparos:6.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:disparos:6.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:disparos:6.3",
+         "titulo": "Aula 3",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_disparos:0:6",
+       "titulo": "PapaLead",
+       "aulas": [
+        {
+         "id": "c:disparos:7.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:disparos:7.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campus_socios",
+   "titulo": "Campus dos Sócios",
+   "subtitulo": null,
+   "graus": [
+    {
+     "id": "campus_socios:0",
+     "sigla": "",
+     "nome": "Disciplinas",
+     "modulos": [
+      {
+       "id": "campus_socios:0:0",
+       "titulo": "Como Funciona Ser Sócio",
+       "aulas": [
+        {
+         "id": "c:socios:1.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:socios:1.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_socios:0:1",
+       "titulo": "Divulgar as Ferramentas",
+       "aulas": [
+        {
+         "id": "c:socios:2.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:socios:2.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:socios:2.3",
+         "titulo": "Aula 3",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_socios:0:2",
+       "titulo": "Fechando no X1",
+       "aulas": [
+        {
+         "id": "c:socios:3.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:socios:3.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      },
+      {
+       "id": "campus_socios:0:3",
+       "titulo": "Receber na Dracul",
+       "aulas": [
+        {
+         "id": "c:socios:4.1",
+         "titulo": "Aula 1",
+         "duracao": null,
+         "breve": true
+        },
+        {
+         "id": "c:socios:4.2",
+         "titulo": "Aula 2",
+         "duracao": null,
+         "breve": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

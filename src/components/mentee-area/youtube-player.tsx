@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getYouTubeThumbnail } from "@/lib/video-embed";
+import { getYouTubeThumbnail } from "@/lib/mentee-area/video-embed";
 import { cn } from "@/lib/utils";
 import { Maximize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 
@@ -134,7 +134,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
         aria-label={`Assistir ${title}`}
       >
         <div className="absolute inset-0 bg-black/35 transition-colors group-hover:bg-black/45" />
-        <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105">
+        <span className="relative flex size-16 items-center justify-center rounded-full bg-gold text-on-gold shadow-lg transition-transform group-hover:scale-105">
           <Play className="ml-1 size-7 fill-current" />
         </span>
       </button>
@@ -171,7 +171,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
         aria-label={playing ? "Pausar" : "Reproduzir"}
       >
         {!playing && (
-          <span className="flex size-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg">
+          <span className="flex size-16 items-center justify-center rounded-full bg-gold/90 text-on-gold shadow-lg">
             <Play className="ml-1 size-7 fill-current" />
           </span>
         )}
@@ -188,13 +188,13 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
           step={0.1}
           value={currentTime}
           onChange={handleSeek}
-          className="h-1.5 w-full cursor-pointer accent-primary"
+          className="h-1.5 w-full cursor-pointer accent-[#c8455c]"
         />
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={togglePlay}
-            className="flex size-8 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/15"
+            className="flex size-8 items-center justify-center rounded-full text-gold-light transition-colors hover:bg-gold/15"
             title={playing ? "Pausar" : "Reproduzir"}
           >
             {playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
@@ -202,7 +202,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
           <button
             type="button"
             onClick={() => skip(-10)}
-            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-primary"
+            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-gold-light"
             title="Voltar 10s"
           >
             <RotateCcw className="size-5" />
@@ -210,7 +210,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
           <button
             type="button"
             onClick={() => skip(10)}
-            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-primary"
+            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-gold-light"
             title="Avançar 10s"
           >
             <RotateCw className="size-5" />
@@ -218,19 +218,19 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
           <button
             type="button"
             onClick={toggleMute}
-            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-primary"
+            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-gold-light"
             title={muted ? "Ativar som" : "Mudo"}
           >
             {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
           </button>
-          <span className="text-sm font-medium tabular-nums text-primary">
+          <span className="text-sm font-medium tabular-nums text-gold-light">
             {formatTime(currentTime)} <span className="text-white/50">/ {formatTime(duration)}</span>
           </span>
           <div className="flex-1" />
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-primary"
+            className="flex size-8 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-gold-light"
             title="Tela cheia"
           >
             <Maximize className="size-5" />

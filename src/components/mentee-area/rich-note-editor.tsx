@@ -18,9 +18,10 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Placeholder from "@tiptap/extension-placeholder";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
-import { FontSize } from "@/components/mentee-area/font-size-extension";
-import { ResizableImage } from "@/components/mentee-area/resizable-image";
-import { Button } from "@/components/ui/button";
+import { FontSize } from "./font-size-extension";
+import { ResizableImage } from "./resizable-image";
+import { Button } from "@/components/ui/primitives";
+import "./editor.css";
 import {
   Bold,
   ChevronDown,
@@ -36,12 +37,23 @@ import {
   Redo2,
   Undo2,
 } from "lucide-react";
-import { uploadNoteImage } from "@/app/agendar/anotacoes/actions";
+import { uploadNoteImageAction } from "@/app/app/anotacoes/actions";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_FONT_SIZE = 16;
 const MIN_FONT_SIZE = 10;
 const MAX_FONT_SIZE = 48;
+
+type Upload = typeof uploadNoteImageAction;
+
+async function sendImage(file: File, upload: Upload) {
+  const formData = new FormData();
+  formData.set("file", file);
+  const r = await upload(formData).catch(() => null);
+  if (r?.ok) return r.data;
+  toast.error(r?.error ?? "Não foi possível enviar a imagem. Tente novamente.");
+  return null;
+}
 
 function isImageFile(file: File) {
   return file.type.startsWith("image/");
@@ -50,11 +62,12 @@ function isImageFile(file: File) {
 export function RichNoteEditor({
   content,
   onChange,
-  menteeId,
+  upload = uploadNoteImageAction,
 }: {
   content: string;
   onChange: (html: string) => void;
-  menteeId: string;
+  /** A equipe envia a imagem na pasta do mentorado, por outra action. */
+  upload?: Upload;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
@@ -62,15 +75,11 @@ export function RichNoteEditor({
   const [toolbarCollapsed, setToolbarCollapsed] = useState(false);
 
   async function insertImageFile(file: File, view: EditorView, pos: number) {
-    const formData = new FormData();
-    formData.set("file", file);
-    try {
-      const url = await uploadNoteImage(menteeId, formData);
+    const url = await sendImage(file, upload);
+    if (url) {
       const node = view.state.schema.nodes.image?.create({ src: url });
       if (!node) return;
       view.dispatch(view.state.tr.insert(pos, node));
-    } catch {
-      toast.error("Não foi possível enviar a imagem. Tente novamente.");
     }
   }
 
@@ -102,7 +111,7 @@ export function RichNoteEditor({
       // clara sobre um fundo neutro, com bastante respiro.
       attributes: {
         class:
-          "min-h-[60vh] rounded-xl bg-card px-8 py-10 text-lg leading-relaxed shadow-sm outline-none sm:px-16",
+          "min-h-[60vh] rounded-xl bg-surface px-8 py-10 text-lg leading-relaxed shadow-sm outline-none sm:px-16",
       },
       handleDrop: (view, event, _slice, moved) => {
         if (moved) return false;
@@ -205,35 +214,29 @@ export function RichNoteEditor({
     event.target.value = "";
     if (!file || !editor) return;
 
-    const formData = new FormData();
-    formData.set("file", file);
-    try {
-      const url = await uploadNoteImage(menteeId, formData);
-      editor.chain().focus().setImage({ src: url }).run();
-    } catch {
-      toast.error("Não foi possível enviar a imagem. Tente novamente.");
-    }
+    const url = await sendImage(file, upload);
+    if (url) editor.chain().focus().setImage({ src: url }).run();
   }
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <div className="flex items-center justify-end border-b border-border px-2 py-1">
+      <div className="flex items-center justify-end border-b border-line px-2 py-1">
         <button
           type="button"
           onClick={() => setToolbarCollapsed((v) => !v)}
-          className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fg-3 transition-colors hover:bg-hover hover:text-fg"
         >
           {toolbarCollapsed ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
           {toolbarCollapsed ? "Mostrar formatação" : "Ocultar formatação"}
         </button>
       </div>
       {!toolbarCollapsed && (
-        <div className="flex flex-wrap items-center gap-1 border-b border-border px-3 py-2">
-          <div className="flex items-center gap-0.5 rounded-lg border border-border">
+        <div className="flex flex-wrap items-center gap-1 border-b border-line px-3 py-2">
+          <div className="flex items-center gap-0.5 rounded-lg border border-line">
             <button
               type="button"
               onClick={() => applyFontSize((currentFontSize ?? DEFAULT_FONT_SIZE) - 1)}
-              className="flex size-8 items-center justify-center rounded-l-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex size-8 items-center justify-center rounded-l-lg text-fg-3 transition-colors hover:bg-hover hover:text-fg"
             >
               <Minus className="size-3.5" />
             </button>
@@ -241,18 +244,18 @@ export function RichNoteEditor({
               type="number"
               value={currentFontSize ?? DEFAULT_FONT_SIZE}
               onChange={(e) => applyFontSize(Number.parseInt(e.target.value, 10) || DEFAULT_FONT_SIZE)}
-              className="w-10 border-x border-border bg-transparent py-1.5 text-center text-sm outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 border-x border-line bg-transparent py-1.5 text-center text-sm outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <button
               type="button"
               onClick={() => applyFontSize((currentFontSize ?? DEFAULT_FONT_SIZE) + 1)}
-              className="flex size-8 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex size-8 items-center justify-center rounded-r-lg text-fg-3 transition-colors hover:bg-hover hover:text-fg"
             >
               <Plus className="size-3.5" />
             </button>
           </div>
 
-          <div className="mx-1 h-4 w-px bg-border" />
+          <div className="mx-1 h-4 w-px bg-line" />
 
           <ToolbarButton active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
             <Bold className="size-4" />
@@ -288,7 +291,7 @@ export function RichNoteEditor({
             <ImageIcon className="size-4" />
           </ToolbarButton>
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImagePick} />
-          <div className="mx-1 h-4 w-px bg-border" />
+          <div className="mx-1 h-4 w-px bg-line" />
           <ToolbarButton onClick={() => editor.chain().focus().undo().run()}>
             <Undo2 className="size-4" />
           </ToolbarButton>
@@ -298,8 +301,8 @@ export function RichNoteEditor({
         </div>
       )}
       {linkPopoverOpen && (
-        <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-3 py-2">
-          <LinkIcon className="size-4 shrink-0 text-muted-foreground" />
+        <div className="flex items-center gap-2 border-b border-line bg-bg-2 px-3 py-2">
+          <LinkIcon className="size-4 shrink-0 text-fg-3" />
           <input
             type="text"
             autoFocus
@@ -307,9 +310,9 @@ export function RichNoteEditor({
             value={linkValue}
             onChange={(e) => setLinkValue(e.target.value)}
             onKeyDown={handleLinkKeyDown}
-            className="h-8 flex-1 rounded-lg border border-border bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-8 flex-1 rounded-lg border border-line bg-transparent px-2.5 text-sm outline-none focus-visible:border-gold"
           />
-          <Button type="button" size="sm" onClick={applyLink} className="gap-1.5">
+          <Button type="button" size="sm" variant="primary" onClick={applyLink}>
             Aplicar
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => setLinkPopoverOpen(false)}>
@@ -318,7 +321,7 @@ export function RichNoteEditor({
         </div>
       )}
       <div
-        className="min-h-0 flex-1 overflow-y-auto bg-muted/20"
+        className="min-h-0 flex-1 overflow-y-auto bg-bg-2"
         onMouseDownCapture={handleEditorMouseDownCapture}
       >
         <EditorContent editor={editor} className="mx-auto max-w-5xl px-4 py-10" />
@@ -341,8 +344,8 @@ function ToolbarButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-        active && "bg-accent text-foreground",
+        "flex size-8 items-center justify-center rounded-lg text-fg-3 transition-colors hover:bg-hover hover:text-fg",
+        active && "bg-hover text-fg",
       )}
     >
       {children}

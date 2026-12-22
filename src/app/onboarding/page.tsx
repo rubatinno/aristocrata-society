@@ -1,42 +1,33 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getTrustedUser } from "@/lib/auth-header";
-import { OnboardingForm } from "@/components/onboarding/onboarding-form";
-import { SupabaseSetupNotice } from "@/components/setup-notice";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { needsOnboarding } from "@/lib/session";
-import type { Profile } from "@/lib/types";
+import { requireUser } from "@/lib/auth/session";
+import { asUser } from "@/lib/db/client";
+import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
+import { exclusivosMap, getSetting } from "@/lib/settings";
+
+export const metadata = { title: "Diagnóstico" };
 
 export default async function OnboardingPage() {
-  if (!isSupabaseConfigured) {
-    return <SupabaseSetupNotice />;
-  }
-
-  const supabase = await createClient();
-  const user = await getTrustedUser(supabase);
-
-  if (!user) redirect("/login");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single<Profile>();
-
-  if (!profile) redirect("/login");
-  if (!needsOnboarding(profile)) redirect("/dashboard");
-
+  const user = await requireUser();
+  if (!user.isStudent) redirect("/admin");
+  if (user.onboardingCompletedAt) redirect("/app");
+  const [draft] = await asUser(user.id, (tx) =>
+    tx.q<{ current_step: number; answers: Record<string, unknown> }>(
+      `select current_step, answers from onboarding_responses where student_id = $1`,
+      [user.id],
+    ),
+  );
+  const [cfg, rotina] = await Promise.all([getSetting("diagnostico"), getSetting("rotina")]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 px-6 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <h1 className="font-heading text-2xl font-semibold">Vamos configurar sua agenda</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Leva menos de um minuto. Você pode ajustar tudo depois.
-        </p>
-        <div className="mt-6">
-          <OnboardingForm defaultSlug={profile.slug} />
-        </div>
-      </div>
-    </div>
+    <OnboardingFlow
+      options={{
+        dificuldades: cfg.dificuldades.filter((d) => d.ativa).map(({ value, label }) => ({ value, label })),
+        estrutura: cfg.estrutura,
+        exclusivos: exclusivosMap(cfg.exclusivos),
+        minutos: rotina.opcoesMinutos,
+      }}
+      firstName={user.fullName.split(" ")[0]!}
+      initialStep={draft?.current_step ?? 0}
+      initialAnswers={(draft?.answers ?? {}) as never}
+    />
   );
 }

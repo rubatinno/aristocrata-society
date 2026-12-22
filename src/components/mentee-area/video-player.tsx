@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { getEmbedUrl, getYouTubeVideoId } from "@/lib/video-embed";
-import { YouTubePlayer } from "@/components/mentee-area/youtube-player";
+import { getEmbedUrl, getYouTubeVideoId } from "@/lib/mentee-area/video-embed";
+import { YouTubePlayer } from "./youtube-player";
 import { PlayCircle } from "lucide-react";
 
 /** Embed genérico (Panda Video, VTurb, Vimeo, iframe direto) — mesma
@@ -16,10 +16,10 @@ function LazyEmbed({ embedUrl, title }: { embedUrl: string; title: string }) {
       <button
         type="button"
         onClick={() => setStarted(true)}
-        className="group flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-muted to-card text-muted-foreground"
+        className="group flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-elevated to-surface text-fg-3"
         aria-label={`Assistir ${title}`}
       >
-        <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105">
+        <span className="flex size-16 items-center justify-center rounded-full bg-gold text-on-gold shadow-lg transition-transform group-hover:scale-105">
           <PlayCircle className="size-8" />
         </span>
         <span className="text-sm">Carregar vídeo</span>
@@ -41,7 +41,7 @@ function LazyEmbed({ embedUrl, title }: { embedUrl: string; title: string }) {
 export function VideoPlayer({ videoUrl, title }: { videoUrl: string | null; title: string }) {
   if (!videoUrl || !videoUrl.trim()) {
     return (
-      <div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
+      <div className="flex size-full flex-col items-center justify-center gap-2 text-fg-3">
         <PlayCircle className="size-8" />
         <p className="text-sm">Nenhum vídeo cadastrado pra essa aula ainda.</p>
       </div>
