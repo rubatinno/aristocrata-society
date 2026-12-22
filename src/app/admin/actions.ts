@@ -534,3 +534,36 @@ export async function provisionInScheduler(studentId: string): Promise<R<{ creat
     return { ok: false, error: err instanceof SchedulerError ? err.message : "Falha ao falar com o agendamento." };
   }
 }
+
+/** Tira papéis da equipe. Sem nenhum papel restante, a pessoa sai da equipe e perde o acesso (o histórico de chamadas fica). */
+export async function removeStaffRoles(userId: string, roles: string[]): Promise<R<{ removida: boolean }>> {
+  const admin = await requireAdmin();
+  const id = uuid.parse(userId);
+  const alvo = z.array(z.enum(["superadmin", "mentor", "specialist"])).min(1, "Escolha o que remover.").safeParse(roles);
+  if (!alvo.success) return { ok: false, error: alvo.error.issues[0]!.message };
+  if (id === admin.id) return { ok: false, error: "Você não pode remover a própria conta." };
+  if (isOwner({ id })) return { ok: false, error: OWNER_MSG };
+  const tirar = alvo.data;
+  if (tirar.includes("mentor")) {
+    const [f] = await sys((tx) => tx.q<{ n: number }>(`select count(*)::int n from public.bookings where mentor_id = $1 and status = 'confirmada' and starts_at > now()`, [id]));
+    if (f && f.n > 0) return { ok: false, error: `Esta pessoa tem ${f.n} chamada(s) marcada(s) para o futuro. Reagende ou cancele antes de remover como mentor.` };
+  }
+  if (tirar.includes("superadmin")) {
+    const [s] = await sys((tx) => tx.q<{ n: number }>(`select count(*)::int n from user_roles r join profiles p on p.id = r.user_id where r.role = 'superadmin' and p.deleted_at is null and r.user_id <> $1`, [id]));
+    if (!s || s.n < 1) return { ok: false, error: "É o último superadministrador. Adicione outro antes de remover." };
+  }
+  const saiu = await sys(async (tx) => {
+    await tx.q(`delete from user_roles where user_id = $1 and role = any($2::app_role[])`, [id, tirar]);
+    if (tirar.includes("mentor")) await tx.q(`update mentor_assignments set active = false where mentor_id = $1 and active`, [id]);
+    const [rest] = await tx.q<{ n: number }>(`select count(*)::int n from user_roles where user_id = $1`, [id]);
+    const fora = !rest || rest.n === 0;
+    if (fora) {
+      await tx.q(`update profiles set deleted_at = now(), status = 'suspended', updated_at = now() where id = $1`, [id]);
+      await tx.q(`update sessions set revoked_at = now() where user_id = $1 and revoked_at is null`, [id]);
+    }
+    await audit(tx, admin.id, fora ? "staff.removed" : "staff.roles_removed", "profiles", id, { roles: tirar });
+    return fora;
+  });
+  revalidatePath("/admin", "layout");
+  return { ok: true, removida: saiu };
+}

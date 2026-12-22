@@ -6,7 +6,9 @@ import { asUser } from "@/lib/db/client";
 import { overview } from "@/lib/admin/queries";
 import { menteeCalls } from "@/lib/admin/mentoria-overview";
 import { CallsBar, SituacaoBadge, fmtDate, fmtDateHour } from "@/components/admin/mentoria-calls";
-import { Card, CardHeader, EmptyState, PageHeader, buttonClass, Badge } from "@/components/ui/primitives";
+import { chamadasDoDiaDetalhadas } from "@/lib/mentorias/gestao";
+import { localDate } from "@/lib/utils";
+import { Avatar, Card, CardHeader, EmptyState, PageHeader, buttonClass, Badge } from "@/components/ui/primitives";
 
 export const metadata = { title: "Administração" };
 
@@ -19,6 +21,14 @@ export default async function AdminHome() {
   const ativos = calls.filter((c) => c.situacao === "ativo");
   const sum = (xs: typeof calls, f: (c: (typeof calls)[number]) => number) => xs.reduce((a, c) => a + f(c), 0);
   const today = new Date().toISOString().slice(0, 10);
+  const tz = user.timezone || "America/Sao_Paulo";
+  const dia = localDate(tz);
+  const doDia = (await chamadasDoDiaDetalhadas(dia, tz)).filter((b) => b.status !== "cancelada");
+  const agora = new Date();
+  const hora = (iso: string) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date(iso));
+  const porMentor = [...doDia.reduce((m, b) => m.set(b.mentor_id, [...(m.get(b.mentor_id) ?? []), b]), new Map<string, typeof doDia>()).values()];
+  const rotulo = (b: (typeof doDia)[number]) => b.status === "concluida" ? ["Realizada", "ok"] as const : b.status === "no_show" ? ["Não compareceu", "bad"] as const
+    : new Date(b.starts_at) < agora ? ["Aguardando resolução", "bad"] as const : ["Marcada", "gold"] as const;
   const em15 = new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10);
   const acabando = ativos.filter((c) => (c.remaining != null && c.remaining <= 2) || (c.endsAt && c.endsAt <= em15 && c.endsAt > today))
     .sort((a, b) => (a.endsAt ?? "9").localeCompare(b.endsAt ?? "9"));
@@ -46,6 +56,36 @@ export default async function AdminHome() {
           </div>
         ))}
       </div>
+
+      <Card className="mt-6 overflow-hidden">
+        <CardHeader title={`Chamadas de hoje (${doDia.length})`} description="Todas as chamadas do dia, separadas por mentor."
+          action={<Link href="/admin/chamadas" className={buttonClass("outline", "sm")}>Ver chamadas gerais <ArrowRight size={13} /></Link>} />
+        {!doDia.length ? <div className="border-t border-line-soft"><EmptyState title="Nenhuma chamada hoje" description="Quando houver chamadas marcadas para hoje, elas aparecem aqui." /></div> : (
+          <div className="grid gap-px border-t border-line-soft bg-line-soft md:grid-cols-2 xl:grid-cols-3">
+            {porMentor.map((lista) => {
+              const m = lista[0]!;
+              return (
+                <div key={m.mentor_id} className="bg-surface">
+                  <div className="flex items-center gap-3 px-5 py-3.5">
+                    <Avatar name={m.mentor_name ?? "Mentor"} src={m.mentor_avatar} size={32} />
+                    <div className="min-w-0 flex-1"><div className="truncate text-[13.5px] font-semibold">{m.mentor_name ?? "Mentor removido"}</div>
+                      <div className="text-[12px] text-fg-3">{lista.length} chamada{lista.length === 1 ? "" : "s"} · {lista.filter((b) => b.status === "concluida").length} realizada{lista.filter((b) => b.status === "concluida").length === 1 ? "" : "s"}</div></div>
+                  </div>
+                  <ul className="divide-y divide-line-soft border-t border-line-soft">
+                    {lista.map((b) => { const [t, tone] = rotulo(b); return (
+                      <li key={b.id} className="flex items-center gap-3 px-5 py-2.5">
+                        <span className="w-12 text-[13px] font-semibold num">{hora(b.starts_at)}</span>
+                        <div className="min-w-0 flex-1"><div className="truncate text-[13px]">{b.mentee_name}</div>
+                          <div className="text-[11.5px] text-fg-3 num">{b.plan_total ? `Chamada ${b.numero} de ${b.plan_total}` : `Chamada ${b.numero}`}</div></div>
+                        <Badge tone={tone}>{t}</Badge>
+                      </li>); })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
 
       {acabando.length > 0 && (
         <Card className="mt-6">

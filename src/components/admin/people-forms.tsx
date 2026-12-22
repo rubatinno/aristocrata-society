@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, Copy, Loader2, UserPlus } from "lucide-react";
+import { Check, Copy, Loader2, UserMinus, UserPlus } from "lucide-react";
 import { Button, Field, Input, Select } from "@/components/ui/primitives";
 import { Dialog } from "@/components/ui/dialog";
-import { createStudent, createStaff, resendInvite } from "@/app/admin/actions";
+import { createStudent, createStaff, resendInvite, removeStaffRoles } from "@/app/admin/actions";
 
 function InviteResult({ link, emailed, onClose }: { link: string; emailed: boolean; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -128,6 +128,44 @@ export function ResendInviteButton({ userId }: { userId: string }) {
       })}>{pending && <Loader2 size={13} className="animate-spin" />} Gerar novo convite</Button>
       <Dialog open={!!result} onClose={() => setResult(null)} title="Novo convite">
         {result && <InviteResult {...result} onClose={() => setResult(null)} />}
+      </Dialog>
+    </>
+  );
+}
+
+const PAPEL: Record<string, string> = { superadmin: "Superadmin", mentor: "Mentor", specialist: "Especialista" };
+
+export function RemoveStaffButton({ userId, name, roles }: { userId: string; name: string; roles: string[] }) {
+  const [open, setOpen] = useState(false);
+  const [sel, setSel] = useState<string[]>(roles);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const tudo = sel.length === roles.length;
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => { setSel(roles); setOpen(true); }} aria-label={`Remover ${name}`}><UserMinus size={14} /> Remover</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Remover ${name}`}>
+        <div className="space-y-4">
+          <p className="text-[13px] text-fg-2">Escolha o que tirar. Se tirar tudo, {name} sai da equipe e perde o acesso. O histórico de chamadas continua.</p>
+          <div className="space-y-2">
+            {roles.map((r) => (
+              <label key={r} className="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3 text-[13.5px]">
+                <input type="checkbox" checked={sel.includes(r)} onChange={(e) => setSel(e.target.checked ? [...sel, r] : sel.filter((x) => x !== r))} />
+                {PAPEL[r] ?? r}
+              </label>
+            ))}
+          </div>
+          {sel.includes("mentor") && <p className="text-[12.5px] text-fg-3">Como mentor, deixa de aparecer para agendamento e os mentorados dele ficam sem mentor atribuído.</p>}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button variant="primary" disabled={pending || !sel.length} onClick={() => start(async () => {
+              const r = await removeStaffRoles(userId, sel);
+              if (!r.ok) { toast.error(r.error); return; }
+              toast.success(r.removida ? `${name} saiu da equipe.` : "Papéis removidos.");
+              setOpen(false); router.refresh();
+            })}>{pending && <Loader2 size={13} className="animate-spin" />} {tudo ? "Remover da equipe" : "Remover selecionados"}</Button>
+          </div>
+        </div>
       </Dialog>
     </>
   );

@@ -31,12 +31,14 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const page = Number(sp.page) || 1;
   const sitFilter = sp.status ? SITUACAO_FILTER[sp.status] : undefined;
-  const sqlSort = sp.sort === "restantes" || sp.sort === "proxima" ? undefined : sp.sort;
+  const sqlSort = sp.sort === "restantes" || sp.sort === "proxima" || sp.sort === "semchamada" ? undefined : sp.sort;
   const res = await asUser(user.id, (tx) => listStudents(tx, { q: sp.q?.slice(0, 100), status: sitFilter ? undefined : sp.status, sort: sqlSort, page: 1, pageSize: 1000 }));
   const calls = new Map((await menteeCalls(user)).map((c) => [c.email.toLowerCase(), c]));
   let all = res.rows.map((r) => ({ ...r, c: calls.get(r.email.toLowerCase()) ?? null }));
   if (sitFilter) all = all.filter((r) => r.c && sitFilter.includes(r.c.situacao));
   if (sp.sort === "restantes") all.sort((a, b) => (a.c?.remaining ?? 999) - (b.c?.remaining ?? 999));
+  const diasSem = (c: { lastCall: string | null } | null | undefined) => (c?.lastCall ? Math.max(0, Math.floor((Date.now() - new Date(c.lastCall).getTime()) / 86400_000)) : null);
+  if (sp.sort === "semchamada") all.sort((a, b) => (diasSem(b.c) ?? 99999) - (diasSem(a.c) ?? 99999));
   if (sp.sort === "proxima") all.sort((a, b) => (a.c?.nextCall ?? "9999").localeCompare(b.c?.nextCall ?? "9999"));
   const pageSize = 50, total = all.length;
   const rows = all.slice((page - 1) * pageSize, page * pageSize);
@@ -102,7 +104,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         </div>
         <div className="flex items-center gap-2 text-[12.5px] text-fg-3 md:ml-auto">
           Ordenar:
-          {[["", "Nome"], ["restantes", "Menos chamadas restantes"], ["proxima", "Próxima chamada"], ["last_seen", "Acesso mais antigo"], ["recent", "Mais recentes"]].map(([v, l]) => (
+          {[["", "Nome"], ["restantes", "Menos chamadas restantes"], ["proxima", "Próxima chamada"], ["semchamada", "Mais tempo sem chamada"], ["last_seen", "Acesso mais antigo"], ["recent", "Mais recentes"]].map(([v, l]) => (
             <Link key={v} href={`/admin/mentorados${qs({ sort: v || undefined })}`} className={cn("hover:text-fg", (sp.sort ?? "") === v && "text-fg")}>{l}</Link>
           ))}
         </div>
@@ -122,7 +124,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
                   <th className="px-3 py-3 font-medium">Plano · validade</th>
                   <th className="px-3 py-3 font-medium">Chamadas feitas</th>
                   <th className="px-3 py-3 font-medium">Restantes</th>
-                  <th className="px-3 py-3 font-medium">Última · próxima</th>
+                  <th className="px-3 py-3 font-medium">Última · próxima · sem chamada</th>
                   <th className="px-3 py-3 font-medium">Jornada</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                 </tr>
@@ -142,7 +144,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
                       <td className="px-3 py-3">{c?.plan || c?.total != null ? <><span className="text-fg-2">{c.plan ?? "Personalizado"}</span><span className="block text-[12px] text-fg-3 num">{fmtDate(c.startsAt)} → {fmtDate(c.endsAt) ?? "—"}</span></> : <span className="text-fg-3">—</span>}</td>
                       <td className="px-3 py-3">{c ? <><CallsBar r={c} />{c.noShow > 0 && <span className="block text-[11.5px] text-bad num">{c.noShow} falta{c.noShow > 1 ? "s" : ""}</span>}</> : <span className="text-fg-3">—</span>}</td>
                       <td className="px-3 py-3 num">{c?.remaining == null ? <span className="text-fg-3">—</span> : <span className={cn("text-[15px] font-semibold", c.remaining <= 2 ? "text-bad" : "text-fg")}>{c.remaining}</span>}</td>
-                      <td className="px-3 py-3 text-[12.5px]"><span className="block text-fg-2">{c?.lastCall ? fmtDate(c.lastCall) : "—"}</span><span className="block text-gold-light">{c?.nextCall ? fmtDateHour(c.nextCall) : ""}</span></td>
+                      <td className="px-3 py-3 text-[12.5px]"><span className="block text-fg-2">{c?.lastCall ? fmtDate(c.lastCall) : "—"}</span><span className="block text-gold-light">{c?.nextCall ? fmtDateHour(c.nextCall) : ""}</span>
+                        {(() => { const d = diasSem(c); const tempo = d == null ? "nunca fez chamada" : d === 0 ? "chamada hoje" : d === 1 ? "há 1 dia sem chamada" : d >= 60 ? `há ${Math.floor(d / 30)} meses sem chamada` : `há ${d} dias sem chamada`;
+                          return <span className={cn("mt-0.5 block text-[11.5px]", c?.nextCall ? "text-fg-3" : d == null || d >= 30 ? "text-bad" : d >= 14 ? "text-gold-light" : "text-fg-3")}>{tempo}{c?.nextCall ? " · já tem a próxima" : ""}</span>; })()}</td>
                       <td className="px-3 py-3 text-[12.5px]">{r.onboarding_completed_at ? <span className="text-ok">Personalizada</span> : <span className="text-fg-3">Não respondeu</span>}</td>
                       <td className="px-5 py-3">{c ? <SituacaoBadge s={c.situacao} /> : statusOf(r)}</td>
                     </tr>

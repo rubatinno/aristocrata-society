@@ -16,6 +16,23 @@ export const mentores = () => q<{ id: string; full_name: string }>(`select id, c
 export const chamadasDoDia = (day: string, tz: string) => q<StaffBooking>(
   `${BOOKING} where b.starts_at >= ($1::date)::timestamp at time zone $2 and b.starts_at < ($1::date + 1)::timestamp at time zone $2 order by b.starts_at`, [day, tz]);
 
+export interface ChamadaDetalhada extends StaffBooking {
+  mentor_avatar: string | null; plan_name: string | null; plan_total: number | null; per_month: number | null;
+  numero: number; feitas: number; no_mes: number;
+}
+/** Chamadas do dia com o contexto do mentorado: número da chamada no plano, total do plano e uso do mês (horário de Brasília). */
+export const chamadasDoDiaDetalhadas = (day: string, tz: string) => q<ChamadaDetalhada>(
+  `select b.id, b.mentor_id, coalesce(p.full_name, 'Mentor removido') as mentor_name, p.avatar_url as mentor_avatar, b.mentee_name, b.mentee_email, b.mentee_phone, b.notes,
+          b.starts_at::text, b.ends_at::text, b.status, coalesce(p.timezone, 'America/Sao_Paulo') as timezone,
+          pl.name as plan_name, coalesce(a.total_calls_override, pl.total_calls) as plan_total, pl.calls_per_month as per_month,
+          (select count(*)::int from public.bookings x where lower(x.mentee_email) = lower(b.mentee_email) and x.status <> 'cancelada' and x.starts_at <= b.starts_at) as numero,
+          (select count(*)::int from public.bookings x where lower(x.mentee_email) = lower(b.mentee_email) and x.status in ('concluida', 'no_show')) as feitas,
+          (select count(*)::int from public.bookings x where lower(x.mentee_email) = lower(b.mentee_email) and x.status <> 'cancelada' and x.starts_at <= b.starts_at
+              and to_char(x.starts_at at time zone '${SP}', 'YYYY-MM') = to_char(b.starts_at at time zone '${SP}', 'YYYY-MM')) as no_mes
+     from public.bookings b left join public.profiles p on p.id = b.mentor_id
+     left join public.approved_mentees a on lower(a.email) = lower(b.mentee_email) left join public.plans pl on pl.id = a.plan_id
+    where b.starts_at >= ($1::date)::timestamp at time zone $2 and b.starts_at < ($1::date + 1)::timestamp at time zone $2 order by b.starts_at`, [day, tz]);
+
 /** Todas as chamadas, filtradas por busca, período e status (o mentor é filtrado na tela, para o resumo comparar a equipe). */
 export const chamadasFinanceiro = (f: { busca: string; de: string; ate: string; status: string }) => q<StaffBooking>(
   `${BOOKING} where ($1 = '' or lower(b.mentee_name || ' ' || b.mentee_email) like '%' || lower($1) || '%')

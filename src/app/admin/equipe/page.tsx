@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/auth/session";
 import { asUser } from "@/lib/db/client";
 import { Avatar, Badge, Card, PageHeader } from "@/components/ui/primitives";
-import { NewStaffButton, ResendInviteButton } from "@/components/admin/people-forms";
+import { NewStaffButton, RemoveStaffButton, ResendInviteButton } from "@/components/admin/people-forms";
+import { isOwner } from "@/lib/mentorias/dono";
 import { relativeTime } from "@/lib/utils";
 
 export const metadata = { title: "Equipe" };
@@ -26,6 +27,7 @@ export default async function TeamPage() {
               <span className="text-[12.5px] text-fg-2 num">{t.students} mentorado(s)</span>
               <div className="flex gap-1.5">{t.roles.map((r) => <Badge key={r} tone={r === "superadmin" ? "gold" : "neutral"}>{ROLE[r]}</Badge>)}</div>
               {t.status === "invited" ? <ResendInviteButton userId={t.id} /> : t.status === "suspended" ? <Badge tone="bad">Suspenso</Badge> : null}
+              {t.id !== admin.id && !isOwner({ id: t.id }) && <RemoveStaffButton userId={t.id} name={t.full_name} roles={t.roles} />}
             </li>
           ))}
         </ul>

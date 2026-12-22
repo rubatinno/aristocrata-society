@@ -94,7 +94,8 @@ export async function listMentors(email?: string) {
     const callNumber = email ? await callNumberOf(tx, email) : null;
     const mentors = await tx.q<MentorRow>(
       `select id, full_name, headline, slug, timezone, session_duration_minutes, buffer_minutes, meeting_location,
-              recurring_enabled, booking_window_days, min_notice_hours, avatar_url from public.profiles order by full_name`);
+              recurring_enabled, booking_window_days, min_notice_hours, avatar_url from public.profiles
+        where exists (select 1 from society.user_roles r where r.user_id = public.profiles.id and r.role = 'mentor') order by full_name`);
     const out: MentorRow[] = [];
     for (const m of mentors) {
       const { rules, dates } = await windowsOf(tx, m.id);
