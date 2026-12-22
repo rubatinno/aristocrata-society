@@ -3,7 +3,7 @@ import { requireMentor } from "@/lib/auth/session";
 import { listarPessoas } from "@/lib/mentorias/pessoas";
 import { isOwner } from "@/lib/mentorias/dono";
 import { ActionButton, ActionForm } from "@/components/admin/action-form";
-import { Badge, Button, Card, EmptyState, Input, PageHeader, buttonClass } from "@/components/ui/primitives";
+import { Badge, Button, Card, EmptyState, Input, PageHeader, Progress, buttonClass } from "@/components/ui/primitives";
 import { definirAdmin, definirSenha, removerDaEquipe, reprovar, verComo } from "@/app/admin/paridade-actions";
 
 export const metadata = { title: "Membros" };
@@ -35,7 +35,13 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                     <Badge tone={p.role === "admin" ? "gold" : "neutral"}>{p.role === "admin" ? "Admin" : p.role === "mentor" ? "Mentor" : "Mentorado"}</Badge>
                     {isOwner(p) && <Badge tone="gold">Criador</Badge>}{!p.user_id && !p.society_id && <Badge>Sem conta</Badge>}
                   </div>
-                  <div className="text-[12.5px] text-fg-3">{p.email}{p.phone ? ` · ${p.phone}` : ""}{p.role === "mentee" ? ` · ${p.used}${p.total_calls ? ` de ${p.total_calls}` : ""} calls` : ""}</div>
+                  <div className="text-[12.5px] text-fg-3">{p.email}{p.phone ? ` · ${p.phone}` : ""}</div>
+                  {p.role === "mentee" && (
+                    <div className="mt-1.5 flex max-w-[320px] items-center gap-2.5">
+                      {p.total_calls ? <Progress value={(100 * Number(p.used)) / Number(p.total_calls)} tone={Number(p.used) >= Number(p.total_calls) ? "ok" : "gold"} className="flex-1" /> : null}
+                      <span className="shrink-0 text-[12px] text-fg-2 num">{p.used}{p.total_calls ? ` de ${p.total_calls}` : ""} calls</span>
+                    </div>
+                  )}
                 </div>
                 {p.group_link && <a href={p.group_link} target="_blank" rel="noreferrer" className="text-[12.5px] text-gold-light">Grupo</a>}
                 {p.role === "mentee" && p.id && <Link href={`/admin/membros/${p.id}`} className={buttonClass("secondary", "sm")}>Ficha</Link>}
