@@ -35,7 +35,7 @@ async function createDriver(): Promise<Driver> {
   const url = process.env.DATABASE_URL;
   if (url && !isDemo) {
     const { default: postgres } = await import("postgres");
-    const sql = postgres(url, { max: 10, prepare: false, idle_timeout: 20, connection: { search_path: SOCIETY_SEARCH_PATH } });
+    const sql = postgres(url, { max: Number(process.env.DB_POOL_MAX ?? 3), prepare: false, idle_timeout: 5, connect_timeout: 15, connection: { search_path: SOCIETY_SEARCH_PATH } });
     return {
       async tx(fn) {
         return (await sql.begin(async (t) =>
